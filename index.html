@@ -1,35 +1,194 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ToDo</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <img class="app-icon" src="image/notebook.svg" alt="メモ帳">
-      <h1>ToDo</h1>
-    </header>
 
-    <form id="todo-form" class="todo-form">
-      <label for="todo-input">やること</label>
-      <div class="form-row">
-        <input id="todo-input" type="text" maxlength="100" required>
-        <button type="submit">追加</button>
-      </div>
-    </form>
+  <header>
+    <h1>ToDo</h1>
+    <p>忘れないで。</p>
+  </header>
 
-    <section class="todo-section" aria-labelledby="todo-heading">
-      <div class="section-heading">
-        <h2 id="todo-heading">一覧</h2>
-      </div>
-      <ul id="todo-list" class="todo-list"></ul>
-      <p id="empty-message" class="empty-message">ToDoはありません。</p>
+  <main>
+
+    <section class="input-section">
+      <form id="todo-form">
+
+        <div class="main-input">
+          <input
+            type="text"
+            id="todo-input"
+            placeholder="やることを入力..."
+            autocomplete="off"
+            required
+          >
+          <button type="submit">追加</button>
+        </div>
+
+        <button type="button" id="detail-toggle">
+          ＋ 詳細設定
+        </button>
+
+        <div id="detail-fields" class="hidden">
+
+          <div class="form-row">
+            <label for="todo-category">カテゴリー</label>
+            <select id="todo-category">
+              <option value="勉強">📚 勉強</option>
+              <option value="家のこと">🏠 家のこと</option>
+              <option value="その他" selected>📍 その他</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="todo-date">期限</label>
+            <input type="date" id="todo-date">
+          </div>
+
+          <div class="form-row">
+            <label for="todo-priority">優先度</label>
+            <select id="todo-priority">
+              <option value="高">高</option>
+              <option value="中" selected>中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="todo-memo">メモ</label>
+            <textarea
+              id="todo-memo"
+              placeholder="メモを入力..."
+              rows="3"
+            ></textarea>
+          </div>
+
+        </div>
+      </form>
     </section>
-    <footer>データはこのブラウザに保存されます。</footer>
+
+    <section class="status-section">
+
+      <div class="status-heading">
+        <span>SYSTEM STATUS</span>
+        <span id="remaining-count">REMAINING: 0</span>
+      </div>
+
+      <div class="status-counts">
+        <div>
+          <span class="count-label">未完了</span>
+          <span id="active-count">0</span>
+        </div>
+
+        <div>
+          <span class="count-label">完了</span>
+          <span id="completed-count">0</span>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="control-section">
+
+      <div class="filter-area">
+        <label for="filter-select">表示</label>
+        <select id="filter-select">
+          <option value="all">すべて</option>
+          <option value="active">未完了</option>
+          <option value="completed">完了済み</option>
+        </select>
+      </div>
+
+      <div class="sort-area">
+        <label for="sort-select">並び替え</label>
+        <select id="sort-select">
+          <option value="date">期限が近い順</option>
+          <option value="priority">優先度順</option>
+          <option value="category">カテゴリー順</option>
+        </select>
+      </div>
+
+    </section>
+
+    <section class="list-section">
+      <div class="section-heading">
+        <h2>未完了タスク</h2>
+        <span id="active-heading-count">0 ITEMS</span>
+      </div>
+
+      <ul id="todo-list"></ul>
+      <p id="empty-message">登録されたタスクはありません。</p>
+    </section>
+
+    <section class="completed-section">
+
+      <div class="section-heading">
+        <h2>完了済みタスク</h2>
+        <span id="completed-heading-count">0 ITEMS</span>
+      </div>
+
+      <ul id="completed-list"></ul>
+
+      <button type="button" id="clear-completed">
+        完了済みを一括削除
+      </button>
+
+    </section>
+
   </main>
+
+  <!-- 編集画面 -->
+
+  <div id="edit-overlay" class="modal-overlay">
+    <div class="edit-modal">
+
+      <div class="modal-heading">
+        <span>EDIT TASK</span>
+        <button type="button" id="edit-close">×</button>
+      </div>
+
+      <form id="edit-form">
+
+        <label for="edit-title">タスク名</label>
+        <input type="text" id="edit-title" required>
+
+        <label for="edit-category">カテゴリー</label>
+        <select id="edit-category">
+          <option value="勉強">📚 勉強</option>
+          <option value="家のこと">🏠 家のこと</option>
+          <option value="その他">📍 その他</option>
+        </select>
+
+        <label for="edit-date">期限</label>
+        <input type="date" id="edit-date">
+
+        <label for="edit-priority">優先度</label>
+        <select id="edit-priority">
+          <option value="高">高</option>
+          <option value="中">中</option>
+          <option value="低">低</option>
+        </select>
+
+        <label for="edit-memo">メモ</label>
+        <textarea id="edit-memo" rows="4"></textarea>
+
+        <button type="submit" class="save-button">変更を保存</button>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ホラー演出 -->
+
+  <div id="scare-overlay" aria-hidden="true">
+    <div id="horror-visual"></div>
+  </div>
+
 </body>
 </html>
