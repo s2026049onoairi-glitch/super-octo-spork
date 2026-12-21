@@ -1,23 +1,765 @@
-/* 情報デザインの改善前教材：意図的に装飾をほとんど付けていません。 */
-body {
-  font-family: Arial, sans-serif;
-  margin: 20px;
-  background: white;
-  color: black;
+* {
+  box-sizing: border-box;
 }
-.app { max-width: 650px; }
-.app-header { display: flex; align-items: center; gap: 8px; }
-.app-icon { width: 32px; height: 32px; }
-h1 { font-size: 24px; }
-h2 { font-size: 18px; margin-bottom: 4px; }
-.todo-form { margin: 20px 0; }
-.todo-form label { display: block; margin-bottom: 4px; }
-.form-row { display: flex; gap: 4px; }
-.form-row input { width: 230px; max-width: 65%; }
-.section-heading { margin-top: 24px; }
-.todo-list { padding-left: 22px; }
-.todo-item { margin: 10px 0; }
-.todo-text { display: inline-block; vertical-align: middle; max-width: 72%; overflow-wrap: anywhere; }
-.completed .todo-text { text-decoration: line-through; }
-.delete-button { margin-left: 8px; }
-footer { margin-top: 32px; font-size: 12px; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #d5d5d5;
+  color: #252525;
+  font-family: "Yu Gothic", "Meiryo", sans-serif;
+  padding: 40px 20px;
+  position: relative;
+}
+
+/* ヘッダー */
+
+header {
+  text-align: center;
+  margin-bottom: 45px;
+  border-bottom: 1px solid #999;
+  padding-bottom: 25px;
+  position: relative;
+}
+
+header::before {
+  content: "SYSTEM  /  TASK MANAGEMENT";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #777;
+  margin-bottom: 20px;
+}
+
+header::after {
+  content: "● SYSTEM ACTIVE";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8b2525;
+  margin-top: 18px;
+}
+
+h1 {
+  color: #222;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 8px;
+  margin-bottom: 5px;
+}
+
+header p {
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+/* メイン */
+
+main {
+  max-width: 600px;
+  margin: auto;
+}
+
+/* 入力欄 */
+
+.input-section {
+  margin-bottom: 35px;
+}
+
+#todo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.main-input {
+  display: flex;
+  gap: 10px;
+}
+
+#todo-input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  background: #e9e9e9;
+  border: 1px solid #999;
+  color: #222;
+  font-size: 14px;
+  outline: none;
+}
+
+#todo-input:focus {
+  border-color: #555;
+  background: #f5f5f5;
+}
+
+button {
+  cursor: pointer;
+  background: #444;
+  border: none;
+  color: white;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+button:hover {
+  background: #292929;
+}
+
+#detail-toggle {
+  align-self: flex-start;
+  padding: 7px 10px;
+  background: transparent;
+  color: #555;
+  border: 1px solid #999;
+  font-size: 11px;
+}
+
+#detail-toggle:hover {
+  background: #c5c5c5;
+}
+
+#detail-fields {
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  background: #c9c9c9;
+  border: 1px solid #aaa;
+}
+
+#detail-fields.hidden {
+  display: none;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-row label {
+  font-size: 12px;
+  color: #555;
+  letter-spacing: 1px;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.form-row input,
+.form-row select,
+.form-row textarea {
+  width: 100%;
+  padding: 9px;
+  background: #e9e9e9;
+  border: 1px solid #aaa;
+  color: #222;
+  font-size: 13px;
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* システム状況 */
+
+.status-section {
+  border: 1px solid #aaa;
+  background: #cecece;
+  padding: 15px;
+  margin-bottom: 25px;
+}
+
+.status-heading {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #666;
+  border-bottom: 1px solid #aaa;
+  padding-bottom: 10px;
+}
+
+#remaining-count {
+  color: #8b2525;
+}
+
+.status-counts {
+  display: flex;
+  gap: 35px;
+  padding-top: 12px;
+}
+
+.status-counts div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 20px;
+}
+
+.count-label {
+  font-size: 11px;
+  color: #777;
+}
+
+/* 表示・並び替え */
+
+.control-section {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.control-section div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-section label {
+  font-size: 11px;
+  color: #666;
+}
+
+.control-section select {
+  padding: 7px;
+  background: #e5e5e5;
+  border: 1px solid #999;
+  color: #333;
+  font-size: 12px;
+}
+
+/* リスト */
+
+.list-section,
+.completed-section {
+  margin-bottom: 35px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #999;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.section-heading h2 {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.section-heading span {
+  font-size: 10px;
+  color: #777;
+  letter-spacing: 1px;
+}
+
+#todo-list,
+#completed-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.todo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  margin-bottom: 10px;
+  background: #e5e5e5;
+  border: 1px solid #b5b5b5;
+  border-left: 3px solid #777;
+}
+
+.todo-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.todo-main input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #8b2525;
+  cursor: pointer;
+}
+
+.todo-title {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.todo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-left: 28px;
+}
+
+.todo-tag {
+  font-size: 10px;
+  padding: 4px 7px;
+  background: #d0d0d0;
+  color: #555;
+  border: 1px solid #bbb;
+}
+
+.priority-high {
+  color: #8b2525;
+  border-color: #a66b6b;
+  background: #e4d0d0;
+}
+
+.priority-medium {
+  color: #555;
+}
+
+.priority-low {
+  color: #777;
+}
+
+.overdue {
+  border-left-color: #8b2525;
+}
+
+.due-today {
+  border-left-color: #8b2525;
+}
+
+.due-warning {
+  color: #8b2525;
+  border-color: #a66b6b;
+}
+
+.todo-memo {
+  margin-left: 28px;
+  padding: 9px;
+  background: #d8d8d8;
+  color: #666;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.todo-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.todo-actions button {
+  padding: 6px 11px;
+  font-size: 10px;
+}
+
+.edit-button {
+  background: #666;
+}
+
+.delete-button {
+  background: #777;
+}
+
+.delete-button:hover {
+  background: #8b2525;
+}
+
+.completed .todo-title {
+  color: #999;
+  text-decoration: line-through;
+}
+
+.completed {
+  opacity: 0.7;
+}
+
+#empty-message {
+  text-align: center;
+  padding: 25px 10px;
+  color: #888;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+#clear-completed {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #777;
+  font-size: 11px;
+}
+
+#clear-completed:hover {
+  background: #8b2525;
+}
+
+/* 編集画面 */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  background: rgba(0, 0, 0, 0.65);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.edit-modal {
+  width: 100%;
+  max-width: 430px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #d5d5d5;
+  border: 1px solid #777;
+  padding: 20px;
+}
+
+.modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #999;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  color: #666;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+#edit-close {
+  padding: 2px 8px;
+  font-size: 20px;
+  background: transparent;
+  color: #555;
+}
+
+#edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#edit-form label {
+  font-size: 11px;
+  color: #666;
+  margin-top: 5px;
+}
+
+#edit-form input,
+#edit-form select,
+#edit-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #aaa;
+  background: #e9e9e9;
+  color: #222;
+  font-size: 13px;
+}
+
+.save-button {
+  margin-top: 12px;
+  background: #444;
+}
+
+/* 突然のホラー画像 */
+
+#scare-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#scare-overlay.show {
+  display: flex;
+}
+
+#horror-visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.horror-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 背景演出 */
+
+.ambient-effect {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* テレビの砂嵐 */
+
+.ambient-effect.static {
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  background: #111;
+  opacity: 0;
+  animation: staticNoise 0.5s steps(8) forwards;
+}
+
+.ambient-effect.static::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.95;
+  animation: noiseMove 0.15s steps(3) infinite;
+}
+
+.ambient-effect.static::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.45) 0px,
+      rgba(255,255,255,0.45) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  opacity: 0.7;
+  animation: scanlineMove 0.2s steps(4) infinite;
+}
+
+/* 顔のようなシミ */
+
+.ambient-effect.stain {
+  width: 190px;
+  height: 230px;
+  z-index: 9000;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse at 35% 38%,
+      rgba(0,0,0,0.75) 0%,
+      transparent 12%),
+    radial-gradient(ellipse at 65% 38%,
+      rgba(0,0,0,0.75) 0%,
+      transparent 12%),
+    radial-gradient(ellipse at 50% 70%,
+      rgba(0,0,0,0.65) 0%,
+      transparent 20%),
+    radial-gradient(ellipse at 50% 50%,
+      rgba(35,35,35,0.5) 0%,
+      rgba(45,45,45,0.3) 35%,
+      transparent 70%);
+  filter: blur(5px);
+  opacity: 0;
+  animation: stainAppear 7s ease-in-out forwards;
+}
+
+/* 手形画像 */
+
+.handprint-effect {
+  position: fixed;
+  z-index: 9001;
+  pointer-events: none;
+  animation: handAppear 2.2s ease-out forwards;
+}
+
+.handprint-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 画面の揺れ */
+
+body.hand-shake {
+  animation: screenShake 0.3s ease-out;
+}
+
+@keyframes screenShake {
+  0% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-7px, 3px);
+  }
+  30% {
+    transform: translate(6px, -4px);
+  }
+  45% {
+    transform: translate(-5px, -2px);
+  }
+  60% {
+    transform: translate(4px, 3px);
+  }
+  75% {
+    transform: translate(-2px, -1px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes noiseMove {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-8%, 5%);
+  }
+  50% {
+    transform: translate(5%, -8%);
+  }
+  75% {
+    transform: translate(-5%, -4%);
+  }
+  100% {
+    transform: translate(8%, 6%);
+  }
+}
+
+@keyframes scanlineMove {
+  0% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  25% {
+    transform: translateY(5px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.4;
+  }
+  75% {
+    transform: translateY(3px);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes staticNoise {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes stainAppear {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.08;
+  }
+  40% {
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 0.32;
+  }
+  75% {
+    opacity: 0.24;
+  }
+  90% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes handAppear {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--rotation));
+  }
+  8% {
+    opacity: 0.85;
+    transform: rotate(var(--rotation));
+  }
+  18% {
+    opacity: 0.7;
+    transform: rotate(var(--rotation));
+  }
+  55% {
+    opacity: 0.5;
+    transform: rotate(var(--rotation));
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--rotation));
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 500px) {
+  body {
+    padding: 30px 15px;
+  }
+
+  .control-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .status-heading {
+    gap: 10px;
+  }
+
+  .form-row {
+    grid-template-columns: 70px 1fr;
+  }
+}
